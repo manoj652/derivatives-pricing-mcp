@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+out/
+.pytest_cache/
+.ruff_cache/
+.coverage
+reports/
+.derivpx/
+.derivpx-demo/
+*.db
+outbox/
+.env

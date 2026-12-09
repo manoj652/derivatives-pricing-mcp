@@ -1,0 +1,32 @@
+# Scheduled end-of-day risk run on the synthetic books (offline analyst): risk notes, hedge proposals and
+# escalations are uploaded as an artifact. Nothing is booked: hedges wait for a named head of desk.
+name: End-of-day risk
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 21 * * 1-5"   # 21:30 UTC, weekdays
+
+permissions:
+  contents: read
+
+jobs:
+  eod:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - run: derivpx eod --home desk
+      - run: derivpx proposals --home desk
+      - run: derivpx audit-verify --home desk
+      - run: cat desk/outbox/eod/*.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eod-risk-notes
+          path: |
+            desk/outbox/
+            desk/audit.jsonl
