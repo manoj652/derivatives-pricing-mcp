@@ -21,7 +21,7 @@ classifiers = [
   "Programming Language :: Python :: 3",
   "Topic :: Office/Business :: Financial :: Investment",
 ]
-dependencies = ["numpy>=1.26", "pydantic>=2.6", "typer>=0.12", "rich>=13.7", "mcp>=1.10"]
+dependencies = ["numpy>=1.26", "pydantic>=2.6", "typer>=0.12", "rich>=13.7", "mcp>=1.10,<2"]
 
 [project.optional-dependencies]
 claude = ["anthropic>=2.16"]
