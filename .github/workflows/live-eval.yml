@@ -1,4 +1,6 @@
-# Scores the agent on Claude. Needs the repository secret ANTHROPIC_API_KEY; skipped when it is not set.
+# Scores the agent on Claude. Off until you opt in, so a run that never called Claude can't show as a pass:
+#   gh secret set ANTHROPIC_API_KEY
+#   gh variable set LIVE_EVAL --body true
 name: Live eval (Claude)
 
 on:
@@ -11,26 +13,27 @@ permissions:
 
 jobs:
   live:
+    if: vars.LIVE_EVAL == 'true'   # otherwise the run shows as skipped, not passed
     runs-on: ubuntu-latest
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
     steps:
+      - name: Check the API key is set
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::LIVE_EVAL is on but the ANTHROPIC_API_KEY secret is missing."
+            exit 1
+          fi
       - uses: actions/checkout@v4
-        if: env.ANTHROPIC_API_KEY != ''
       - uses: actions/setup-python@v5
-        if: env.ANTHROPIC_API_KEY != ''
         with:
           python-version: "3.12"
       - run: pip install -e ".[claude]"
-        if: env.ANTHROPIC_API_KEY != ''
       - run: derivpx eval --live --out reports/eval
-        if: env.ANTHROPIC_API_KEY != ''
       - run: cat reports/eval/eval.md >> "$GITHUB_STEP_SUMMARY"
-        if: always() && env.ANTHROPIC_API_KEY != ''
+        if: ${{ !cancelled() && hashFiles('reports/eval/eval.md') != '' }}
       - uses: actions/upload-artifact@v4
-        if: always() && env.ANTHROPIC_API_KEY != ''
+        if: ${{ !cancelled() && hashFiles('reports/eval/**') != '' }}
         with:
           name: live-eval
           path: reports/eval/
-      - run: echo "ANTHROPIC_API_KEY secret not set; live eval skipped." >> "$GITHUB_STEP_SUMMARY"
-        if: env.ANTHROPIC_API_KEY == ''
